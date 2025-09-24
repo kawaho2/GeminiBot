@@ -1,0 +1,253 @@
+{
+  "name": "geminibot",
+  "displayName": "GeminiAiBot",
+  "description": "AI coding assistant powered by Google's Gemini",
+  "version": "0.2.8",
+  "publisher": "KrisnaAgraw",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "license": "MIT",
+  "icon": "media/icon-noBG.png",
+  "keywords": [
+    "gemini",
+    "ai",
+    "assistant",
+    "code-generation",
+    "google-ai"
+  ],
+  "homepage": "https://github.com/krishnaagrawal7508/GeminiBot",
+  "bugs": {
+    "url": "https://github.com/krishnaagrawal7508/GeminiBot/issues"
+  },
+  "galleryBanner": {
+    "color": "rgb(20, 20, 20)",
+    "theme": "dark"
+  },
+  "categories": [
+    "Other",
+    "AI",
+    "Chat",
+    "Debuggers"
+  ],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "geminibot.setApiKey",
+        "title": "GeminiBot: Set API Key"
+      },
+      {
+        "command": "geminibot.removeApiKey",
+        "title": "GeminiBot: Remove API Key"
+      },
+      {
+        "command": "geminibot.explainCode",
+        "title": "GeminiBot: Explain Selected Code"
+      },
+      {
+        "command": "geminibot.generateCode",
+        "title": "GeminiBot: Generate Code from Comments"
+      },
+      {
+        "command": "geminibot.refactorCode",
+        "title": "GeminiBot: Refactor Selected Code"
+      },
+      {
+        "command": "geminibot.openSettings",
+        "title": "GeminiBot Settings",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "geminibot.openPanel",
+        "title": "Open GeminiBot",
+        "icon": "media/icon-noBG-cropped.svg"
+      },
+      {
+        "command": "geminibot.toggleLiveAPI",
+        "title": "Toggle Live API",
+        "icon": "$(broadcast)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "geminibot.explainCode",
+        "key": "ctrl+shift+e",
+        "when": "editorHasSelection"
+      },
+      {
+        "command": "geminibot.generateCode",
+        "key": "ctrl+shift+g",
+        "when": "editorHasSelection"
+      },
+      {
+        "command": "geminibot.refactorCode",
+        "key": "ctrl+shift+r",
+        "when": "editorHasSelection"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "geminibot.explainCode",
+          "when": "editorHasSelection",
+          "group": "GeminiBot"
+        },
+        {
+          "command": "geminibot.generateCode",
+          "when": "editorHasSelection",
+          "group": "GeminiBot"
+        },
+        {
+          "command": "geminibot.refactorCode",
+          "when": "editorHasSelection",
+          "group": "GeminiBot"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "geminibot.openSettings",
+          "when": "view == geminibotChatView",
+          "group": "navigation"
+        },
+        {
+          "command": "geminibot.toggleLiveAPI",
+          "when": "view == geminibotChatView",
+          "group": "navigation"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "geminibot.openPanel",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "properties": {
+        "geminiAssistant.apiKey": {
+          "default": "Gemini",
+          "description": "To use GeminiBot, press (ctrl+shift+p) and search for 'GeminiBot: Set API Key' in the command palette to set your Gemini API key.",
+          "order": 1
+        },
+        "GeminiBot.model": {
+          "default": "gemini-1.5-flash",
+          "description": "The model to use for GeminiBot",
+          "enum": [
+            "gemini-1.5-flash",
+            "gemini-1.5-pro",
+            "gemini-2.0-flash",
+            "gemma-3n-e4b-it"
+          ],
+          "order": 2,
+          "type": "string"
+        },
+        "GeminiBot.temperature": {
+          "default": 1,
+          "description": "The temperature of the model (controls randomness). Recommended range: 0.0 - 2.0 for most models.",
+          "order": 3,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "GeminiBot.top_k": {
+          "default": 1,
+          "description": "Limits the number of tokens considered for the next step. Lower values make responses more deterministic.",
+          "order": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "GeminiBot.top_p": {
+          "default": 0.9,
+          "description": "Controls the probability mass of token selection. Lower values make responses more predictable.",
+          "order": 5,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "geminibot.enableAutoComplete": {
+          "default": true,
+          "description": "Use auto complete feature for automatic code suggestions",
+          "order": 6,
+          "type": "boolean"
+        }
+      },
+      "title": "GeminiBot 🤖",
+      "type": "object"
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "geminibot-sidebar-chat",
+          "title": "GeminiBot",
+          "icon": "media/icon64x64.png"
+        }
+      ]
+    },
+    "views": {
+      "geminibot-sidebar-chat": [
+        {
+          "id": "geminibotChatView",
+          "name": "GeminiBot",
+          "contextualTitle": "GeminiBot",
+          "icon": "media/icon64x64.png",
+          "type": "webview"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/glob": "^7.1.3",
+    "@types/mocha": "^8.2.2",
+    "@types/node": "14.x",
+    "@types/screenshot-desktop": "^1.12.3",
+    "@types/vscode": "^1.60.0",
+    "@typescript-eslint/eslint-plugin": "^4.26.0",
+    "@typescript-eslint/parser": "^4.26.0",
+    "eslint": "^7.27.0",
+    "glob": "^7.1.7",
+    "mocha": "^8.4.0",
+    "typescript": "^4.3.2",
+    "vscode-test": "^1.5.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/krishnaagrawal7508/GeminiBot.git"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "files": [
+    "out/",
+    "src/",
+    "media/icon-noBG-cropped.svg",
+    "media/icon-noBG.png",
+    "media/icon64x64.png",
+    "src/views/chatPanel/dist/index.html",
+    "src/views/chatPanel/dist/index.css",
+    "src/views/chatPanel/dist/index.js",
+    "package.json",
+    "README.md",
+    "LICENSE.txt",
+    "node_modules/"
+  ],
+  "dependencies": {
+    "@google/genai": "^1.6.0",
+    "marked": "^15.0.7",
+    "mic": "^2.1.2",
+    "node-mic": "^1.0.1",
+    "screenshot-desktop": "^1.15.1"
+  },
+  "vsce": {
+    "dependencies": true
+  }
+}
